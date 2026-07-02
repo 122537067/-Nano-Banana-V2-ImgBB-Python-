@@ -1,0 +1,49 @@
+# Python runtime and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Build artifacts
+build/
+dist/
+*.spec
+*.exe
+*.zip
+
+# Secrets and local configuration
+*_api_key.txt
+!*.example.txt
+.env
+.env.*
+!.env.example
+secrets/
+config.local.json
+
+# Local URL maps and logs
+nanobanana_image_urls.json
+*.log
+*.jsonl
+
+# User product images and generated outputs
+api_batch_workspace/01_input_jeans/**
+!api_batch_workspace/01_input_jeans/.gitkeep
+api_batch_workspace/02_raw_api_first/**
+!api_batch_workspace/02_raw_api_first/.gitkeep
+api_batch_workspace/03_final_color_sku/**
+!api_batch_workspace/03_final_color_sku/.gitkeep
+api_batch_workspace/04_logs/**
+!api_batch_workspace/04_logs/.gitkeep
+final_output/
+gemini_output/
+nanobanana_output/
+T222/
+TT111/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/

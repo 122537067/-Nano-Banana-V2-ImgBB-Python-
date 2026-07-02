@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gemini 牛仔裤生成操作台</title>
+  <style>
+    :root {
+      --ink: #17202a;
+      --muted: #667085;
+      --line: #d7dee8;
+      --panel: #ffffff;
+      --paper: #f5f7fa;
+      --blue: #2d7dd2;
+      --green: #25835b;
+      --amber: #a96700;
+      --dark: #243447;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Arial, "Microsoft YaHei", sans-serif;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+    }
+
+    .bar {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) minmax(240px, 420px) auto auto;
+      gap: 12px;
+      align-items: center;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 14px 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .count {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    input[type="search"] {
+      width: 100%;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 0 12px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 14px;
+      outline: none;
+    }
+
+    input[type="search"]:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(45, 125, 210, 0.14);
+    }
+
+    button,
+    a.button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 0 12px;
+      background: #fff;
+      color: var(--dark);
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button.primary,
+    a.primary {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #fff;
+    }
+
+    button.done {
+      border-color: rgba(37, 131, 91, 0.35);
+      background: rgba(37, 131, 91, 0.1);
+      color: var(--green);
+    }
+
+    main {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .template-row {
+      display: grid;
+      grid-template-columns: 160px minmax(0, 1fr);
+      gap: 16px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .template-row img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .notice-mark {
+      display: grid;
+      place-items: center;
+      min-height: 96px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #eef5fc;
+      color: var(--blue);
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .template-row code,
+    .path {
+      display: block;
+      overflow-wrap: anywhere;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .sku-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      padding: 14px;
+    }
+
+    .sku-card.completed {
+      border-color: rgba(37, 131, 91, 0.4);
+      background: linear-gradient(0deg, rgba(37, 131, 91, 0.04), rgba(37, 131, 91, 0.04)), #fff;
+    }
+
+    .sku-head {
+      display: grid;
+      grid-template-columns: minmax(120px, 180px) minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 12px;
+    }
+
+    .sku-code {
+      font-size: 26px;
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0 8px;
+      color: var(--muted);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge.warn {
+      color: var(--amber);
+      border-color: rgba(169, 103, 0, 0.35);
+      background: rgba(169, 103, 0, 0.08);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(260px, 390px) minmax(0, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .thumbs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      align-content: start;
+    }
+
+    .thumb {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .thumb img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      background: #f0f2f5;
+    }
+
+    .thumb span {
+      display: block;
+      min-height: 28px;
+      padding: 6px 7px;
+      color: var(--muted);
+      font-size: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      border-top: 1px solid var(--line);
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 314px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 12px;
+      color: var(--ink);
+      background: #fbfcfe;
+      font: 13px/1.5 Consolas, "Courier New", monospace;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(45, 125, 210, 0.12);
+    }
+
+    .file-list {
+      display: grid;
+      gap: 5px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .file-list li {
+      overflow-wrap: anywhere;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 900px) {
+      .bar,
+      .sku-head,
+      .grid,
+      .template-row {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div>
+        <h1>Gemini 牛仔裤生成操作台</h1>
+        <div class="count" id="progressText">0 / 0 完成</div>
+      </div>
+      <input id="search" type="search" placeholder="搜索编号">
+      <a class="button primary" href="https://gemini.google.com/app" target="_blank" rel="noreferrer">打开 Gemini</a>
+      <button id="resetDone" type="button">清空勾选</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="template-row">
+      <div class="notice-mark">Prompt</div>
+      <div>
+        <strong>无需上传模特模板图</strong>
+        <code>每个编号只上传裤子的 front / back / detail 图片，模特、姿势、白底双视角版式由提示词生成。</code>
+      </div>
+    </section>
+
+    <section class="list" id="skuList"></section>
+  </main>
+
+  <script>
+    const skus = [
+      { code: 'T222', files: ['front.jpg', 'back.jpg', 'detail.jpg'] },
+      { code: 'TT111', files: ['front.jpg', 'back.jpg', 'detail.jpg'] }
+    ];
+
+    const looks = [
+      'European adult female fashion model, fair natural skin tone, brown wavy hair',
+      'European adult female fashion model, light olive natural skin tone, dark blonde hair',
+      'European adult female fashion model, fair natural skin tone, chestnut straight hair',
+      'European adult female fashion model, light natural skin tone, dark brown soft wavy hair'
+    ];
+
+    const topStyles = [
+      'white fitted cropped camisole or thin-strap tank top',
+      'black fitted cropped camisole or thin-strap tank top',
+      'white off-shoulder cropped top with fitted sleeves or lace sleeves',
+      'black off-shoulder cropped top with fitted sleeves or lace sleeves',
+      'simple dark denim cropped tank top',
+      'black sleeveless cropped tank top'
+    ];
+
+    const poses = [
+      'back view: relaxed stance with hips gently pushed back, natural lower-back arch, right hand on the waist and left arm down; front view: one knee slightly bent, left hand in pocket, right arm relaxed',
+      'back view: slight contrapposto with hips subtly popped back and both arms relaxed; front view: weight on the left leg, right hand on waist, left arm relaxed',
+      'back view: feet shoulder-width apart, hips gently set back to show the seat fit, head slightly turned, one hand lightly touching the waistband; front view: straight catalog stance with one hand in pocket',
+      'back view: soft S-curve stance with a mild hip pop and left hand on hip; front view: relaxed stance with both arms down and one foot slightly forward',
+      'back view: natural walking-step stance with hips slightly back while still showing the full back of the jeans; front view: one foot forward, one hand resting at the side seam',
+      'back view: one hand resting near the back pocket, hips subtly pushed back, other arm relaxed; front view: both hands relaxed, hips slightly angled toward camera',
+      'back view: upright stance with a gentle lower-back arch and hands lightly at the side seams; front view: left hand on hip, right hand relaxed, feet slightly apart',
+      'back view: relaxed stance with one heel lifted slightly and hips softly popped back; front view: right hand in pocket, left hand relaxed, shoulders square to camera',
+      'back view: hips angled slightly left and gently pushed back with arms down; front view: gentle step-forward pose, both hands away from the waistband',
+      'back view: centered catalog stance with a subtle hip pop and left hand on waist; front view: slight lean to one side, one hand touching the side seam',
+      'back view: natural model stance with elbows relaxed, feet apart, and hips softly set back; front view: one hand on waist, one arm crossing lightly below the ribs without covering the jeans',
+      'back view: straight full-back pose with natural lower-back arch, hips gently pushed back, and one hand relaxed behind the thigh; front view: soft contrapposto, both arms clear of the waistband'
+    ];
+
+    const skinnyFitCodes = new Set(['VL510', 'VL7216']);
+    const wideLegCodes = new Set(['T222', 'TT111']);
+
+    const doneKey = 'gemini-jeans-done-v2';
+    let done = JSON.parse(localStorage.getItem(doneKey) || '{}');
+
+    function productPath(sku, file) {
+      return `${sku}\\${file}`;
+    }
+
+    function imageSrc(sku, file) {
+      return `${sku}/${file}`;
+    }
+
+    function chooseByCode(code, list, salt = 0) {
+      let sum = 0;
+      for (const char of code) sum += char.charCodeAt(0);
+      return list[(sum + salt) % list.length];
+    }
+
+    function chooseLook(code) {
+      return chooseByCode(code, looks, 0);
+    }
+
+    function chooseTopStyle(code) {
+      return chooseByCode(code, topStyles, 3);
+    }
+
+    function choosePose(code) {
+      const index = skus.findIndex(item => item.code === code);
+      return poses[(index >= 0 ? index : 0) % poses.length];
+    }
+
+    function skinnyFitInstruction(code) {
+      if (!skinnyFitCodes.has(code)) return '';
+      return `
+Special skinny/narrow-leg fit instruction for this style: the uploaded product is a skinny or narrow-leg jean.
+Render it as stretch skinny denim with a second-skin, body-hugging fit from the waist, hips, seat, thigh, knee, calf, and ankle.
+Calf fit is critical: from below the knee to the ankle, the denim must hug the calf and lower leg smoothly with almost no horizontal or diagonal wrinkles.
+The fabric should look smooth, taut, and elastic on the calves, with clean vertical denim texture and no loose extra cloth.
+Allow only tiny natural tension lines at the crotch and behind the knee; avoid visible calf folds, bulky knee wrinkles, ankle bunching, baggy ripples, sagging fabric, or stacked wrinkles above the shoes.
+Keep the ankle opening very narrow and close to the ankle, just slightly larger than the ankle itself.
+Do not make the legs look like slim-straight jeans. Do not turn it into straight-leg, bootcut, flare, wide-leg, loose, or relaxed-fit jeans.
+The final silhouette should clearly read as fitted skinny jeans: smooth hip, snug thigh, slim knee, tight calf, narrow ankle.`;
+    }
+
+    function skinnyPoseInstruction(code) {
+      if (!skinnyFitCodes.has(code)) return '';
+      return `
+For this skinny/narrow-leg style, override any walking, bent-knee, crossed-leg, or lifted-heel pose that would create calf wrinkles.
+Use a calm standing catalog pose: both legs almost straight, knees softly relaxed but not bent, calves vertical, ankles straight, and feet flat or nearly flat.
+Keep only a very subtle hip angle; do not use a stepping pose, deep knee bend, twisted calf, crossed ankles, or strong ankle flex.
+Both front and back views must show a smooth continuous taper from thigh to knee to calf to narrow ankle.`;
+    }
+
+    function wideLegInstruction(code) {
+      if (!wideLegCodes.has(code)) return '';
+      return `
+Special wide-leg fit instruction for this style: the uploaded product has a wide, loose leg silhouette.
+Do not narrow the legs into skinny, slim, tapered, or ordinary straight-leg jeans.
+Preserve a visibly roomy wide-leg shape from the thigh through the knee to the hem.
+The thigh, knee, calf, and leg opening should all look wider than regular straight jeans, with a broad vertical drape and relaxed fabric volume.
+The hem opening must be wide and almost as visually broad as the lower leg, not tight around the ankle.
+Keep the wide-leg pants hanging straight and clean, with natural vertical folds but no excessive bunching.
+If the uploaded product has cropped length, raw/frayed hem, or a visible ankle gap, preserve that exact cropped length and hem finish.
+Do not lengthen cropped wide-leg jeans into full-length pants, and do not hide a frayed/raw hem with shoes.
+The final silhouette should clearly read as wide-leg jeans: fitted at the waist and hips, roomy from upper thigh to hem, broad leg opening.`;
+    }
+
+    function buildPrompt(item) {
+      const look = chooseLook(item.code);
+      const topStyle = chooseTopStyle(item.code);
+      const pose = choosePose(item.code);
+      const fitInstruction = `${skinnyFitInstruction(item.code)}${wideLegInstruction(item.code)}`;
+      const poseInstruction = skinnyPoseInstruction(item.code);
+      const frontNote = item.missingFront
+        ? 'The front product photo is unavailable for this style; infer the front view conservatively from the uploaded back, texture, and detail images while preserving the same denim color, waist, leg shape, stitching, fabric, labels, and hardware.'
+        : 'For the right front view, prioritize the uploaded front product image.';
+
+      return `You are creating an e-commerce fashion product image for jeans style ${item.code}.
+
+Do not use a model template image. Generate the model, pose, layout, and studio composition directly from this prompt.
+Use only the uploaded jeans product images as the source of truth for the garment.
+The uploaded product images may include front, back, detail, texture, label, pocket, or wash reference photos.
+
+Create one clean studio product image on a pure white background.
+Composition: vertical 3:4 e-commerce catalog image, two full-body views side by side, full body visible from the very top of the hair to the bottom of the shoes.
+Use a clean white studio background, soft even lighting, minimal natural shadow, and a polished wholesale jeans catalog look.
+Use a zoomed-out safe-frame layout. Do not fill the canvas with the models.
+Framing is critical: do not crop the head, forehead, hair, face, shoulders, hands, legs, hems, feet, or shoes.
+The complete head and all hair must be inside the frame. Half-head, cropped face, cropped hair, or missing shoes is an invalid result.
+Keep each full-body model about 72% to 80% of the image height, with at least 10% clean white margin above the hair and at least 6% clean white margin below the shoes.
+The blank white space around the models is intentional and should remain visible.
+The back-view model and front-view model must be the same visual scale and body size.
+Align both models to the same floor baseline. Keep their shoe soles on the same horizontal line.
+Align both models to the same head-height range with the full head visible. Do not make one model taller, shorter, closer, farther away, wider, or narrower than the other.
+Keep the spacing balanced: left model centered in the left half, right model centered in the right half.
+Show the same synthetic adult female fashion model twice in one image:
+left side: back view, full body;
+right side: front view, full body.
+
+Model requirement: only use a European adult female fashion model.
+Model description: ${look}.
+The model must be an adult. The model must not resemble any real celebrity or public figure.
+Use tasteful jeans-catalog fashion-model proportions: long legs, high waistline, slim defined waist, fuller hips, rounded fuller seat, natural waist-to-hip curve, toned abdomen, realistic anatomy.
+The jeans should look filled out over the hips and seat, with a smooth snug fit at the waist, hips, back rise, upper thighs, and seat.
+Avoid a flat or small-looking butt. The seat should look naturally fuller while still realistic and commercial.
+Use this unique pose plan for this style while keeping the garment fully visible: ${pose}.
+${poseInstruction}
+For the back view, use a tasteful catalog-fashion hip-pop pose: hips gently pushed back, natural lower-back arch, fuller seat curve visible, jeans fitted smoothly over the hips and seat.
+Keep it commercial and non-provocative: no twerking, no squatting, no exaggerated bending, no erotic pose, and no hands covering the back pockets, waistband, or seat details.
+The back pose should clearly show the yoke seam, back pockets, waistband, brand label area, seat fit, and hip curve.
+The back waistband leather patch must be visible when the product has one.
+If the leather patch text is unclear in the compressed reference image, use only "Viney" or "VIN" as the small patch lettering.
+Do not invent any other brand name on the leather patch.
+The front pose should make the legs look long and straight while keeping the button, zipper, waistband, front pockets, thigh fit, knee shape, and leg opening visible.
+
+Replace the jeans worn by the model with the exact jeans from the product reference images.
+Garment accuracy is more important than beauty or pose.
+Do not turn the product into generic straight-leg jeans.
+Preserve the jeans accurately: exact silhouette, rise, waist height, hip fit, seat fit, thigh width, knee width, leg opening, taper, flare or wide-leg shape, inseam length, denim color, wash pattern, whiskering, fading, pockets, pocket placement, seams, stitching, button, zipper area, hem, labels, distressing, and all visible details.
+Preserve the back leather patch position, shape, tan/brown material, stitching, and scale; the lettering should read "Viney" or "VIN" if legible text is needed.
+The leg shape must match the product photos, including whether it is slim, straight, wide, flared, bootcut, tapered, cropped, or full length.
+${fitInstruction}
+For the left back view, prioritize the uploaded back product image.
+${frontNote}
+Use detail and texture images to preserve close-up fabric, seams, labels, and hardware.
+
+Top: ${topStyle}. The top should be fashionable and fitted, but it must stay cropped and must not cover the jeans waistband, back label, front button, zipper, pockets, hip curve, or seat details.
+Shoes rule: if the uploaded jeans are flare, bell-bottom, micro-flare, or bootcut, use simple high heels; otherwise use clean white low-top sneakers.
+Do not use high heels for ordinary straight-leg, wide-leg, tapered, slim, or cropped jeans unless the leg opening clearly flares outward.
+Shoes must be fully visible and must not hide the hem shape.
+Do not cover the waistband, pockets, button area, zipper area, back label, back pockets, or seat area.
+Do not change the jeans design.
+Do not add SKU text, watermarks, props, background objects, extra accessories, or distracting shadows. Do not add any brand text except the small jeans leather patch text "Viney" or "VIN" when appropriate.
+Do not reserve a large blank area for text. Keep only a small clean area near the top-right corner if naturally possible, but never shrink, move down, crop, or resize either model to create that space.
+
+Photorealistic studio lighting, commercial jeans catalog photography, sharp denim texture, complete full-length body, uncropped head and shoes, equal-size dual-view composition, vertical 3:4 image.`;
+    }
+
+    function buildUploadList(item) {
+      return [
+        ...item.files.map((file, index) => `${index + 1}. ${item.code}: ${productPath(item.code, file)}`)
+      ].join('\n');
+    }
+
+    function buildUncropPrompt(item) {
+      return `Edit the uploaded generated product image for jeans style ${item.code}.
+
+Do not redesign the jeans, model, pose, clothing, lighting, or background.
+Fix only the framing.
+
+Zoom out and expand the canvas on a pure white background so both models are complete full-body figures.
+The complete head, hair, face, shoulders, hands, legs, hems, feet, and shoes must be visible.
+If needed, shrink the entire existing image proportionally and add clean white margin above, below, left, and right.
+
+Keep the dual-view composition: left side back view, right side front view.
+Keep both models the same visual scale and aligned to the same floor baseline.
+Preserve the exact jeans color, wash, pocket placement, stitching, label, silhouette, and all garment details.
+Do not crop anything. Do not change the jeans. Do not add text or watermark.
+Return a vertical 3:4 e-commerce catalog image with clean white margins.`;
+    }
+
+    async function copyText(text, button) {
+      await navigator.clipboard.writeText(text);
+      const original = button.textContent;
+      button.textContent = '已复制';
+      setTimeout(() => { button.textContent = original; }, 1200);
+    }
+
+    function updateProgress() {
+      const completed = skus.filter(item => done[item.code]).length;
+      document.getElementById('progressText').textContent = `${completed} / ${skus.length} 完成`;
+    }
+
+    function render() {
+      const query = document.getElementById('search').value.trim().toLowerCase();
+      const list = document.getElementById('skuList');
+      list.innerHTML = '';
+
+      skus
+        .filter(item => !query || item.code.toLowerCase().includes(query))
+        .forEach(item => {
+          const card = document.createElement('article');
+          card.className = `sku-card${done[item.code] ? ' completed' : ''}`;
+          card.dataset.sku = item.code;
+
+          const prompt = buildPrompt(item);
+          const uploadList = buildUploadList(item);
+          const thumbs = item.files.map(file => `
+            <div class="thumb">
+              <img src="${imageSrc(item.code, file)}" alt="${item.code} ${file}">
+              <span title="${productPath(item.code, file)}">${file}</span>
+            </div>
+          `).join('');
+          const files = uploadList.split('\n').map(line => `<li>${line}</li>`).join('');
+
+          card.innerHTML = `
+            <div class="sku-head">
+              <div>
+                <div class="sku-code">${item.code}</div>
+                <div class="badges">
+                  <span class="badge">${item.files.length} 张图</span>
+                  ${item.missingFront ? '<span class="badge warn">缺 front</span>' : '<span class="badge">front/back/detail</span>'}
+                  ${skinnyFitCodes.has(item.code) ? '<span class="badge warn">skinny fit</span>' : ''}
+                  ${wideLegCodes.has(item.code) ? '<span class="badge warn">wide leg</span>' : ''}
+                </div>
+              </div>
+              <ul class="file-list">${files}</ul>
+              <div class="actions">
+                <button type="button" data-action="copy-upload">复制清单</button>
+                <button class="primary" type="button" data-action="copy-prompt">复制提示词</button>
+                <button type="button" data-action="copy-uncrop">复制裁头修复</button>
+                <button type="button" data-action="toggle-done">${done[item.code] ? '取消完成' : '完成'}</button>
+              </div>
+            </div>
+            <div class="grid">
+              <div class="thumbs">${thumbs}</div>
+              <textarea readonly>${prompt}</textarea>
+            </div>
+          `;
+
+          card.querySelector('[data-action="copy-upload"]').addEventListener('click', event => copyText(uploadList, event.currentTarget));
+          card.querySelector('[data-action="copy-prompt"]').addEventListener('click', event => copyText(prompt, event.currentTarget));
+          card.querySelector('[data-action="copy-uncrop"]').addEventListener('click', event => copyText(buildUncropPrompt(item), event.currentTarget));
+          card.querySelector('[data-action="toggle-done"]').addEventListener('click', () => {
+            done[item.code] = !done[item.code];
+            if (!done[item.code]) delete done[item.code];
+            localStorage.setItem(doneKey, JSON.stringify(done));
+            updateProgress();
+            render();
+          });
+
+          list.appendChild(card);
+        });
+
+      updateProgress();
+    }
+
+    document.getElementById('search').addEventListener('input', render);
+    document.getElementById('resetDone').addEventListener('click', () => {
+      done = {};
+      localStorage.removeItem(doneKey);
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

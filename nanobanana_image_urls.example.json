@@ -1,0 +1,52 @@
+{
+  "ML2992": {
+    "front.jpg": "https://example.com/ML2992/front.jpg",
+    "back.jpg": "https://example.com/ML2992/back.jpg",
+    "detail.jpg": "https://example.com/ML2992/detail.jpg"
+  },
+  "ML2993": {
+    "front.jpg": "https://example.com/ML2993/front.jpg",
+    "back.jpg": "https://example.com/ML2993/back.jpg",
+    "detail.jpg": "https://example.com/ML2993/detail.jpg"
+  },
+  "ML3013": {
+    "front.jpg": "https://example.com/ML3013/front.jpg",
+    "back.jpg": "https://example.com/ML3013/back.jpg",
+    "detail.jpg": "https://example.com/ML3013/detail.jpg"
+  },
+  "MR2969": {
+    "front.jpg": "https://example.com/MR2969/front.jpg",
+    "back.jpg": "https://example.com/MR2969/back.jpg",
+    "detail.jpg": "https://example.com/MR2969/detail.jpg"
+  },
+  "MR2971": {
+    "front.jpg": "https://example.com/MR2971/front.jpg",
+    "back.jpg": "https://example.com/MR2971/back.jpg",
+    "detail.jpg": "https://example.com/MR2971/detail.jpg"
+  },
+  "MR2976": {
+    "front.jpg": "https://example.com/MR2976/front.jpg",
+    "back.jpg": "https://example.com/MR2976/back.jpg",
+    "detail.jpg": "https://example.com/MR2976/detail.jpg"
+  },
+  "MR2979": {
+    "front.jpg": "https://example.com/MR2979/front.jpg",
+    "back.jpg": "https://example.com/MR2979/back.jpg",
+    "detail.jpg": "https://example.com/MR2979/detail.jpg"
+  },
+  "MR2985": {
+    "front.jpg": "https://example.com/MR2985/front.jpg",
+    "back.jpg": "https://example.com/MR2985/back.jpg",
+    "detail.jpg": "https://example.com/MR2985/detail.jpg"
+  },
+  "VL510": {
+    "front.jpg": "https://example.com/VL510/front.jpg",
+    "back.jpg": "https://example.com/VL510/back.jpg",
+    "detail.jpg": "https://example.com/VL510/detail.jpg"
+  },
+  "VL7216": {
+    "front.jpg": "https://example.com/VL7216/front.jpg",
+    "back.jpg": "https://example.com/VL7216/back.jpg",
+    "detail.jpg": "https://example.com/VL7216/detail.jpg"
+  }
+}
